@@ -1,0 +1,35 @@
+name: digimon_task
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  dio: ^5.7.0
+  provider: ^6.1.2
+  flutter_svg: ^2.0.10+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icons/arrow_left.svg
+    - assets/icons/arrow_right.svg
+    - assets/icons/search_racket.png
+    
+  fonts:
+    - family: BubblegumSans
+      fonts:
+        - asset: assets/fonts/BubblegumSans-Regular.ttf
