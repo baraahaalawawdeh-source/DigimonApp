@@ -28,4 +28,31 @@ class DigimonApi {
       throw Exception('Unexpected error: $e');
     }
   }
+
+  Future<List<Digimon>> fetchDigimonsByName(String name) async {
+    final safeName = name.trim().toLowerCase();
+    if (safeName.isEmpty) return [];
+
+    try {
+      final response = await _dio.get('/api/digimon/name/$safeName');
+
+      if (response.statusCode == 200) {
+        final data = response.data as List<dynamic>;
+        return data
+            .map((e) => Digimon.fromJson(e as Map<String, dynamic>))
+            .toList();
+      } else if (response.statusCode == 404) {
+        return [];
+      } else {
+        throw Exception('Name search failed: ${response.statusCode}');
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        return [];
+      }
+      throw Exception('Name search network error: ${e.message}');
+    } catch (e) {
+      throw Exception('Name search unexpected error: $e');
+    }
+  }
 }

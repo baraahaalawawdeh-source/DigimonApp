@@ -14,15 +14,12 @@ class DigimonController extends ChangeNotifier {
   List<Digimon> _allDigimons = [];
   List<Digimon> visibleDigimons = [];
 
-  // pagination
   int currentPage = 1;
-  final int pageSize = 4; // 4 كروت في الصفحة
+  int pageSize = 4;
 
-  // search
   bool isSearching = false;
   String currentQuery = '';
 
-  // الكروت اللي تحولت للّون الأحمر
   final Set<String> _selectedNames = {};
 
   bool isSelected(Digimon d) => _selectedNames.contains(d.name);
@@ -34,7 +31,16 @@ class DigimonController extends ChangeNotifier {
 
     try {
       _allDigimons = await api.fetchAllDigimons();
+
+      if (_allDigimons.isNotEmpty) {
+        pageSize = (_allDigimons.length / 10).ceil();
+      } else {
+        pageSize = 4;
+      }
+
       isLoading = false;
+      isSearching = false;
+      currentQuery = '';
       currentPage = 1;
       _applyPagination();
     } catch (e) {
@@ -47,13 +53,6 @@ class DigimonController extends ChangeNotifier {
   }
 
   void _applyPagination() {
-    if (isSearching && currentQuery.isNotEmpty) {
-      _applySearch(currentQuery);
-      return;
-    }
-
-    isSearching = false;
-
     if (_allDigimons.isEmpty) {
       visibleDigimons = [];
       return;
@@ -94,26 +93,44 @@ class DigimonController extends ChangeNotifier {
     }
   }
 
-  void searchByName(String query) {
+  Future<void> searchByName(String query) async {
     currentQuery = query.trim();
 
     if (currentQuery.isEmpty) {
       isSearching = false;
       currentPage = 1;
       _applyPagination();
-    } else {
-      isSearching = true;
-      _applySearch(currentQuery);
+      notifyListeners();
+      return;
+    }
+
+    isLoading = true;
+    errorMessage = null;
+    isSearching = true;
+    currentPage = 1;
+    notifyListeners();
+
+    final lower = currentQuery.toLowerCase();
+
+    try {
+      final apiResults = await api.fetchDigimonsByName(lower);
+
+      if (apiResults.isNotEmpty) {
+        visibleDigimons = apiResults;
+      } else {
+        visibleDigimons = _allDigimons
+            .where((d) => d.name.toLowerCase().contains(lower))
+            .toList();
+      }
+    } catch (_) {
+      visibleDigimons = _allDigimons
+          .where((d) => d.name.toLowerCase().contains(lower))
+          .toList();
+    } finally {
+      isLoading = false;
     }
 
     notifyListeners();
-  }
-
-  void _applySearch(String query) {
-    final lower = query.toLowerCase();
-    visibleDigimons = _allDigimons
-        .where((d) => d.name.toLowerCase().contains(lower))
-        .toList();
   }
 
   void toggleSelection(Digimon digimon) {
