@@ -9,12 +9,12 @@ class DigimonHomeScreen extends StatefulWidget {
   const DigimonHomeScreen({super.key});
 
   @override
-  State<DigimonHomeScreen> createState() => _DigimonHomeScreenState();
+  State<DigimonHomeScreen> createState() => DigimonHomeScreenState();
 }
 
-class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocusNode = FocusNode();
+class DigimonHomeScreenState extends State<DigimonHomeScreen> {
+  final TextEditingController searchController = TextEditingController();
+  final FocusNode searchFocusNode = FocusNode();
 
   @override
   void initState() {
@@ -24,15 +24,15 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
       context.read<DigimonController>().loadDigimons();
     });
 
-    _searchFocusNode.addListener(() {
+    searchFocusNode.addListener(() {
       if (mounted) setState(() {});
     });
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
-    _searchFocusNode.dispose();
+    searchController.dispose();
+    searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -40,7 +40,7 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
   Widget build(BuildContext context) {
     final controller = context.watch<DigimonController>();
 
-    final bool isSearchActive = _searchFocusNode.hasFocus;
+    final bool isSearchActive = searchFocusNode.hasFocus;
     final Color searchBorderColor = isSearchActive
         ? const Color(0xFF1E88E5)
         : const Color(0xFFDB2515);
@@ -111,8 +111,8 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             alignment: Alignment.centerLeft,
                             child: TextField(
-                              controller: _searchController,
-                              focusNode: _searchFocusNode,
+                              controller: searchController,
+                              focusNode: searchFocusNode,
                               style: const TextStyle(
                                 fontSize: 16,
                                 color: Color(0xFF757575),
@@ -134,7 +134,7 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
                           const SizedBox(width: 15),
                           GestureDetector(
                             onTap: () {
-                              controller.searchByName(_searchController.text);
+                              controller.searchByName(searchController.text);
                               FocusScope.of(context).unfocus();
                             },
                             child: Container(
@@ -216,7 +216,7 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
 
                             return Align(
                               alignment: Alignment.center,
-                              child: _buildDigimonCard(
+                              child: buildDigimonCard(
                                 digimon,
                                 isSelected,
                                 controller,
@@ -244,7 +244,7 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: _PageSegment(
+                            child: PageSegment(
                               isFirst: true,
                               isLast: false,
                               backgroundColor: Colors.white,
@@ -268,7 +268,7 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
                             ),
                           ),
                           Expanded(
-                            child: _PageSegment(
+                            child: PageSegment(
                               isFirst: false,
                               isLast: false,
                               backgroundColor: const Color(0xFFF9FAFB),
@@ -286,7 +286,7 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
                             ),
                           ),
                           Expanded(
-                            child: _PageSegment(
+                            child: PageSegment(
                               isFirst: false,
                               isLast: true,
                               backgroundColor: Colors.white,
@@ -324,7 +324,7 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
     );
   }
 
-  Widget _buildDigimonCard(
+  Widget buildDigimonCard(
     Digimon digimon,
     bool isSelected,
     DigimonController controller,
@@ -411,14 +411,14 @@ class _DigimonHomeScreenState extends State<DigimonHomeScreen> {
   }
 }
 
-class _PageSegment extends StatelessWidget {
+class PageSegment extends StatelessWidget {
   final Widget child;
   final bool isFirst;
   final bool isLast;
   final Color backgroundColor;
   final VoidCallback? onTap;
 
-  const _PageSegment({
+  const PageSegment({
     required this.child,
     required this.backgroundColor,
     this.isFirst = false,

@@ -11,7 +11,7 @@ class DigimonController extends ChangeNotifier {
   bool isLoading = false;
   String? errorMessage;
 
-  List<Digimon> _allDigimons = [];
+  List<Digimon> allDigimons = [];
   List<Digimon> visibleDigimons = [];
 
   int currentPage = 1;
@@ -20,9 +20,9 @@ class DigimonController extends ChangeNotifier {
   bool isSearching = false;
   String currentQuery = '';
 
-  final Set<String> _selectedNames = {};
+  final Set<String> selectedNames = {};
 
-  bool isSelected(Digimon d) => _selectedNames.contains(d.name);
+  bool isSelected(Digimon d) => selectedNames.contains(d.name);
 
   Future<void> loadDigimons() async {
     isLoading = true;
@@ -30,10 +30,10 @@ class DigimonController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _allDigimons = await api.fetchAllDigimons();
+      allDigimons = await api.fetchAllDigimons();
 
-      if (_allDigimons.isNotEmpty) {
-        pageSize = (_allDigimons.length / 10).ceil();
+      if (allDigimons.isNotEmpty) {
+        pageSize = (allDigimons.length / 10).ceil();
       } else {
         pageSize = 4;
       }
@@ -42,7 +42,7 @@ class DigimonController extends ChangeNotifier {
       isSearching = false;
       currentQuery = '';
       currentPage = 1;
-      _applyPagination();
+      applyPagination();
     } catch (e) {
       isLoading = false;
       errorMessage = e.toString();
@@ -52,8 +52,8 @@ class DigimonController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _applyPagination() {
-    if (_allDigimons.isEmpty) {
+  void applyPagination() {
+    if (allDigimons.isEmpty) {
       visibleDigimons = [];
       return;
     }
@@ -61,26 +61,26 @@ class DigimonController extends ChangeNotifier {
     final startIndex = (currentPage - 1) * pageSize;
     int endIndex = startIndex + pageSize;
 
-    if (startIndex >= _allDigimons.length) {
+    if (startIndex >= allDigimons.length) {
       currentPage = 1;
     }
 
-    if (endIndex > _allDigimons.length) {
-      endIndex = _allDigimons.length;
+    if (endIndex > allDigimons.length) {
+      endIndex = allDigimons.length;
     }
 
-    visibleDigimons = _allDigimons.sublist(startIndex, endIndex);
+    visibleDigimons = allDigimons.sublist(startIndex, endIndex);
   }
 
   int get totalPages {
-    if (_allDigimons.isEmpty) return 1;
-    return (_allDigimons.length / pageSize).ceil();
+    if (allDigimons.isEmpty) return 1;
+    return (allDigimons.length / pageSize).ceil();
   }
 
   void goToNextPage() {
     if (!isSearching && currentPage < totalPages) {
       currentPage++;
-      _applyPagination();
+      applyPagination();
       notifyListeners();
     }
   }
@@ -88,7 +88,7 @@ class DigimonController extends ChangeNotifier {
   void goToPreviousPage() {
     if (!isSearching && currentPage > 1) {
       currentPage--;
-      _applyPagination();
+      applyPagination();
       notifyListeners();
     }
   }
@@ -99,7 +99,7 @@ class DigimonController extends ChangeNotifier {
     if (currentQuery.isEmpty) {
       isSearching = false;
       currentPage = 1;
-      _applyPagination();
+      applyPagination();
       notifyListeners();
       return;
     }
@@ -118,12 +118,12 @@ class DigimonController extends ChangeNotifier {
       if (apiResults.isNotEmpty) {
         visibleDigimons = apiResults;
       } else {
-        visibleDigimons = _allDigimons
+        visibleDigimons = allDigimons
             .where((d) => d.name.toLowerCase().contains(lower))
             .toList();
       }
     } catch (_) {
-      visibleDigimons = _allDigimons
+      visibleDigimons = allDigimons
           .where((d) => d.name.toLowerCase().contains(lower))
           .toList();
     } finally {
@@ -134,10 +134,10 @@ class DigimonController extends ChangeNotifier {
   }
 
   void toggleSelection(Digimon digimon) {
-    if (_selectedNames.contains(digimon.name)) {
-      _selectedNames.remove(digimon.name);
+    if (selectedNames.contains(digimon.name)) {
+      selectedNames.remove(digimon.name);
     } else {
-      _selectedNames.add(digimon.name);
+      selectedNames.add(digimon.name);
     }
     notifyListeners();
   }

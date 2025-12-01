@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import '../model/digimon.dart';
 
 class DigimonApi {
-  final Dio _dio = Dio(
+  final Dio dio = Dio(
     BaseOptions(
       baseUrl: 'https://digimon-api.vercel.app',
       connectTimeout: const Duration(seconds: 10),
@@ -12,7 +12,7 @@ class DigimonApi {
 
   Future<List<Digimon>> fetchAllDigimons() async {
     try {
-      final response = await _dio.get('/api/digimon');
+      final response = await dio.get('/api/digimon');
 
       if (response.statusCode == 200) {
         final data = response.data as List<dynamic>;
@@ -34,7 +34,7 @@ class DigimonApi {
     if (safeName.isEmpty) return [];
 
     try {
-      final response = await _dio.get('/api/digimon/name/$safeName');
+      final response = await dio.get('/api/digimon/name/$safeName');
 
       if (response.statusCode == 200) {
         final data = response.data as List<dynamic>;
